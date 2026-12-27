@@ -2,7 +2,6 @@ import penndraw as pd
 import random 
 import math 
 
-
 class Ball: 
   def __init__(self):
     self.radius = 0.05
