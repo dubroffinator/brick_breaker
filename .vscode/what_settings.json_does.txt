@@ -1,0 +1,2 @@
+configures py313 venv as default interpreter path
+additionally, it automatically creates a py313 terminal
