@@ -4,7 +4,7 @@ import math
 
 class Ball: 
   def __init__(self):
-    self.radius = 0.05
+    self.radius = 0.03
     self.x = random.uniform(0.1,0.9) #TODO - take a look at this 
     self.y = 0.2
     self.is_game_over = False
@@ -103,22 +103,27 @@ class Blocks:
     self.health = health
 
   def check_collision(self, ball_pass_in):
-    if (ball_pass_in.radius + ball_pass_in.y >= self.y_center - self.half_height and (ball_pass_in.x + ball_pass_in.radius >= self.x_center - self.half_width and ball_pass_in.x - ball_pass_in.radius <= self.x_center + self.half_width)): #ball hits bottom of 
+    if (ball_pass_in.radius + ball_pass_in.y >= self.y_center - self.half_height and (ball_pass_in.x + ball_pass_in.radius >= self.x_center - self.half_width and ball_pass_in.x - ball_pass_in.radius <= self.x_center + self.half_width)) and ball_pass_in.velo_y > 0: #ball hits bottom of 
       return True
+    #TODO — make logic for when ball hits the side of blocks (and top)
+    #TODO - for above TODO, may need to change above if statement(s) in this function
     return None
   
 
   def render(self, ball_pass_in, blocks_pass_in):
-    if self.health > 0:
-      pd.filled_rectangle(self.x_center, self.y_center, self.half_width, self.half_height)
-      pd.set_pen_color(pd.WHITE)
-      pd.text(self.x_center, self.y_center, str(self.health))
-      pd.set_pen_color(pd.BLACK)
-    else:
-      blocks_pass_in.remove(self)
-    if self.check_collision(ball_pass_in):
-      self.health-=1
-      ball_pass_in.velo_y = -ball_pass_in.velo_y
+    #if isinstance(self, self.__class__): #check if self is a block
+      if self.health > 0:
+        pd.filled_rectangle(self.x_center, self.y_center, self.half_width, self.half_height)
+        pd.set_pen_color(pd.WHITE)
+        pd.text(self.x_center, self.y_center, str(self.health))
+        pd.set_pen_color(pd.BLACK)
+      else:
+        #blocks_pass_in.remove(self)
+        blocks_pass_in[blocks_pass_in.index(self)] = Blocks(-1, -1, 0, 0, 0) 
+        #IMPORTANT - the blocks list does not lose any blocks
+      if self.check_collision(ball_pass_in):
+        self.health-=1
+        ball_pass_in.velo_y = -ball_pass_in.velo_y
 
 
 
@@ -129,11 +134,9 @@ def main():
   pd.set_canvas_size(512,512)
   ball = Ball()
   paddle = Paddle(0.45, 0.3)
-  blocks = [Blocks(0.1*i,0.9, 0.04, 0.02, 5) for i in range(1,10)]
+  blocks = [Blocks(0.1*i,0.9, 0.04, 0.02, 1) for i in range(1,10)]
   while not pd.mouse_pressed():
     pd.clear()
-    #render everything— make paddle and ball render functions
-    #pd.advance()
     paddle.render()
     ball.render(paddle)
     for block in blocks:
@@ -148,11 +151,14 @@ def main():
     ball.update(paddle)
     for block in blocks:
       block.render(ball, blocks)
-    pd.text(0.5, 0.5, str(ball.velocity_magnitude()))
-    pd.text(0.5, 0.4, str(ball.theta(paddle)))
     pd.advance()
   ball.game_over()
   pd.run()
 
 if __name__ == "__main__":
   main()
+
+
+
+
+#TODO — make logic for when ball hits the side of blocks (and top)
