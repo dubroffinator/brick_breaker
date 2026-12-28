@@ -5,9 +5,8 @@ import math
 class Ball: 
   def __init__(self):
     self.radius = 0.05
-    self.x = random.uniform(0.1,0.9)
+    self.x = random.uniform(0.1,0.9) #TODO - take a look at this 
     self.y = 0.2
-    self.generate_initial_velo() # velo_x and velo_y attributes come from this method
     self.is_game_over = False
     self.touches = 0
 
@@ -26,8 +25,9 @@ class Ball:
     if (self.y - self.radius <= 0.1 #paddle collision
        and self.x + self.radius >= paddle_pass_in.left_x 
        and self.x - self.radius <= paddle_pass_in.left_x + paddle_pass_in.width):
-      self.velo_y = self.velocity_magnitude() * math.sin(self.theta(paddle_pass_in))
-      self.velo_x = self.velocity_magnitude() * math.cos(self.theta(paddle_pass_in))
+      speed = self.velocity_magnitude() #capture speed, since next line (self.velo_y) changes velocity magnitude before changing self.velo_x
+      self.velo_y = speed * math.sin(self.theta(paddle_pass_in))
+      self.velo_x = speed * math.cos(self.theta(paddle_pass_in))
       self.touches +=1
 
   def theta(self, paddle_pass_in):
@@ -49,16 +49,23 @@ class Ball:
 
 
   def generate_initial_velo(self):
-    self.velo_x = random.uniform(-0.02,0.02)
-    self.velo_y = random.uniform(0.01,0.02)
+    self.velo_x = 0 #TODO might be a problem
+    self.velo_y = 0.01
+
+
+  def render(self, paddle_pass_in):
+    pd.filled_circle(self.x, self.y, self.radius)
+    self.x = paddle_pass_in.x
+    self.y = 0.1 + self.radius
+    
   
   def move(self, paddle_pass_in):
     self.x += self.velo_x
     self.y += self.velo_y
     self.restrict(paddle_pass_in)
-  
-  def render(self, paddle_pass_in):
-    pd.filled_circle(self.x, self.y, self.radius)
+
+  def update(self, paddle_pass_in):
+    pd.filled_circle(self.x, self.y, self.radius) #TODO— may need to switch order of lines
     self.move(paddle_pass_in)
 
 
@@ -81,9 +88,9 @@ class Paddle:
     self.move()
 
   def move(self):
-    self.left_x = pd.mouse_x() - self.width/2
-    self.x = self.width/2 + self.left_x
+    self.left_x = pd.mouse_x() - self.width/2 #TODO — even tho self.restrain() corrects, this may cause a flicker effect and lag a little bit
     self.restrain()
+    self.x = self.width/2 + self.left_x
 
 
 
@@ -100,17 +107,18 @@ class Blocks:
       return True
     return None
   
-  #TODO - update function
-  def render(self, ball_pass_in):
+
+  def render(self, ball_pass_in, blocks_pass_in):
     if self.health > 0:
       pd.filled_rectangle(self.x_center, self.y_center, self.half_width, self.half_height)
       pd.set_pen_color(pd.WHITE)
       pd.text(self.x_center, self.y_center, str(self.health))
       pd.set_pen_color(pd.BLACK)
+    else:
+      blocks_pass_in.remove(self)
     if self.check_collision(ball_pass_in):
       self.health-=1
       ball_pass_in.velo_y = -ball_pass_in.velo_y
-    #TODO- update function goes here for blocks
 
 
 
@@ -122,14 +130,26 @@ def main():
   ball = Ball()
   paddle = Paddle(0.45, 0.3)
   blocks = [Blocks(0.1*i,0.9, 0.04, 0.02, 5) for i in range(1,10)]
-  while not ball.is_game_over:
+  while not pd.mouse_pressed():
     pd.clear()
+    #render everything— make paddle and ball render functions
+    #pd.advance()
     paddle.render()
     ball.render(paddle)
     for block in blocks:
-      block.render(ball)
+      block.render(ball, blocks)
+    pd.advance()
 
+  ball.generate_initial_velo()
 
+  while not ball.is_game_over:
+    pd.clear()
+    paddle.render()
+    ball.update(paddle)
+    for block in blocks:
+      block.render(ball, blocks)
+    pd.text(0.5, 0.5, str(ball.velocity_magnitude()))
+    pd.text(0.5, 0.4, str(ball.theta(paddle)))
     pd.advance()
   ball.game_over()
   pd.run()
