@@ -22,7 +22,6 @@ class Ball:
       self.is_game_over = True
     elif self.y +self.radius >=1: #top wall
       self.velo_y = -self.velo_y
-    #TODO - make another function for this part of restrict():
     if (self.y - self.radius <= 0.1 #paddle collision
        and self.x + self.radius >= paddle_pass_in.left_x 
        and self.x - self.radius <= paddle_pass_in.left_x + paddle_pass_in.width):
@@ -41,7 +40,6 @@ class Ball:
   def velocity_magnitude(self):
     return math.sqrt(self.velo_x**2 + self.velo_y**2)
 
-
   def game_over(self):
     pd.clear()
     pd.set_pen_color(pd.RED)
@@ -49,18 +47,15 @@ class Ball:
     pd.text(0.5,0.4, f"final score: {self.score}")
     pd.text(0.5,0.36, f"total paddle touches: {self.touches}")
 
-
   def generate_initial_velo(self):
     self.velo_x = 0 #TODO might be a problem
     self.velo_y = 0.01
-
 
   def render(self, paddle_pass_in):
     pd.filled_circle(self.x, self.y, self.radius)
     self.x = paddle_pass_in.x
     self.y = 0.1 + self.radius
     
-  
   def move(self, paddle_pass_in):
     self.x += self.velo_x
     self.y += self.velo_y
@@ -96,6 +91,8 @@ class Paddle:
 
 
 
+
+
 class Blocks:
   def __init__(self, x_center, y_center, half_width, half_height, health):
     self.x_center = x_center
@@ -118,7 +115,6 @@ class Blocks:
     elif (self.x_center >= ball_pass_in.x + ball_pass_in.radius >= self.x_center - self.half_width and (ball_pass_in.y + ball_pass_in.radius >= self.y_center - self.half_height and ball_pass_in.y - ball_pass_in.radius <= self.y_center + self.half_height)) and ball_pass_in.velo_x > 0: #ball hits left side of block
       return True
     return None
-  
 
   def render(self, ball_pass_in, blocks_pass_in):
     #if isinstance(self, self.__class__): #check if self is a block
@@ -142,10 +138,9 @@ class Blocks:
 
 
 
-    
+
 
 def main():
-  
   pd.set_canvas_size(512,512)
   ball = Ball()
   paddle = Paddle(0.45, 0.3)
@@ -174,8 +169,3 @@ def main():
 
 if __name__ == "__main__":
   main()
-
-
-
-
-#TODO — make logic for when ball hits the side of blocks (and top)
