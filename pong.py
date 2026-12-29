@@ -9,6 +9,7 @@ class Ball:
     self.y = 0.2
     self.is_game_over = False
     self.touches = 0
+    self.score = 0
 
   def restrict(self, paddle_pass_in):
     if self.x - self.radius <=0: #left wall
@@ -45,7 +46,8 @@ class Ball:
     pd.clear()
     pd.set_pen_color(pd.RED)
     pd.text(0.5,0.6,"game over")
-    pd.text(0.5,0.4, f"you had {self.touches} touches")
+    pd.text(0.5,0.4, f"final score: {self.score}")
+    pd.text(0.5,0.36, f"total paddle touches: {self.touches}")
 
 
   def generate_initial_velo(self):
@@ -102,11 +104,19 @@ class Blocks:
     self.half_height = half_height
     self.health = health
 
-  def check_collision(self, ball_pass_in):
-    if (ball_pass_in.radius + ball_pass_in.y >= self.y_center - self.half_height and (ball_pass_in.x + ball_pass_in.radius >= self.x_center - self.half_width and ball_pass_in.x - ball_pass_in.radius <= self.x_center + self.half_width)) and ball_pass_in.velo_y > 0: #ball hits bottom of 
+  def check_vertical_collision(self, ball_pass_in):
+    #top collision:
+    if (self.y_center >= ball_pass_in.radius + ball_pass_in.y >= self.y_center - self.half_height and (ball_pass_in.x + ball_pass_in.radius >= self.x_center - self.half_width and ball_pass_in.x - ball_pass_in.radius <= self.x_center + self.half_width)) and ball_pass_in.velo_y > 0: #ball hits bottom of 
       return True
-    #TODO — make logic for when ball hits the side of blocks (and top)
-    #TODO - for above TODO, may need to change above if statement(s) in this function
+    elif (self.y_center + self.half_height >= ball_pass_in.y - ball_pass_in.radius >= self.y_center and (ball_pass_in.x + ball_pass_in.radius >= self.x_center - self.half_width and ball_pass_in.x - ball_pass_in.radius <= self.x_center + self.half_width)) and ball_pass_in.velo_y < 0: #ball hits top of block
+      return True
+    return None
+
+  def check_horizontal_collision(self, ball_pass_in):
+    if (self.x_center + self.half_width >= ball_pass_in.x - ball_pass_in.radius >= self.x_center and (ball_pass_in.y + ball_pass_in.radius >= self.y_center - self.half_height and ball_pass_in.y - ball_pass_in.radius <= self.y_center + self.half_height)) and ball_pass_in.velo_x < 0: #ball hits right side of block
+      return True
+    elif (self.x_center >= ball_pass_in.x + ball_pass_in.radius >= self.x_center - self.half_width and (ball_pass_in.y + ball_pass_in.radius >= self.y_center - self.half_height and ball_pass_in.y - ball_pass_in.radius <= self.y_center + self.half_height)) and ball_pass_in.velo_x > 0: #ball hits left side of block
+      return True
     return None
   
 
@@ -121,9 +131,14 @@ class Blocks:
         #blocks_pass_in.remove(self)
         blocks_pass_in[blocks_pass_in.index(self)] = Blocks(-1, -1, 0, 0, 0) 
         #IMPORTANT - the blocks list does not lose any blocks
-      if self.check_collision(ball_pass_in):
+      if self.check_vertical_collision(ball_pass_in):
         self.health-=1
         ball_pass_in.velo_y = -ball_pass_in.velo_y
+        ball_pass_in.score += 1
+      if self.check_horizontal_collision(ball_pass_in):
+        self.health-=1
+        ball_pass_in.velo_x = -ball_pass_in.velo_x
+        ball_pass_in.score += 1
 
 
 
@@ -147,6 +162,8 @@ def main():
 
   while not ball.is_game_over:
     pd.clear()
+    pd.set_pen_color(pd.BLACK)
+    pd.text(0.2, 0.95, f"score: {ball.score}")
     paddle.render()
     ball.update(paddle)
     for block in blocks:
